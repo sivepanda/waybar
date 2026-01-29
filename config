@@ -17,6 +17,7 @@
         "pulseaudio",
         "bluetooth",
         "network",
+        "battery",
         "tray"
     ],
     // Modules configuration
@@ -24,6 +25,24 @@
         "exec": "$HOME/.config/waybar/custom_modules/getbrightness.sh",
         "interval": 1,
         "format": "  {text}"
+    },
+    "battery": {
+        "interval": 60,
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{capacity}% {icon}",
+        "tooltip": true,
+        "tooltip-format": "{time}\n{cycles}\n{health}",
+        "format-icons": [
+            "",
+            "",
+            "",
+            "",
+            ""
+        ],
+        "max-length": 25
     },
     "hyprland/workspaces": {
         "format": "{id}",
