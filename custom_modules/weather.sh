@@ -6,8 +6,8 @@ precip_unit="inch"
 
 # lat=$( curl -s https://ipapi.co/json | jq '.latitude' | sed 's/[^0-9.-]//g' )
 # long=$( curl -s https://ipapi.co/json | jq '.longitude' | sed 's/[^0-9.-]//g' )
-lat="35.3267"
-long="-97.3534"
+lat="36.001"
+long="-78.9402"
 
 curlreq="https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$long&current=temperature_2m,weather_code&wind_speed_unit=$speed_unit&temperature_unit=$temp_unit&precipitation_unit=$precip_unit"
 

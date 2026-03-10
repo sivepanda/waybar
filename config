@@ -13,13 +13,11 @@
     ],
     "modules-right": [
         "cpu",
-        "temperature",
         "custom/gpu",
         "pulseaudio",
         "bluetooth",
         "network",
-        "battery",
-        "tray"
+        "battery"
     ],
     // Modules configuration
     "cava": {
@@ -66,16 +64,9 @@
             "warning": 30,
             "critical": 15
         },
-        "format": "{capacity}% {icon}",
+        "format": "{capacity}%",
         "tooltip": true,
         "tooltip-format": "{time}\n{cycles}\n{health}",
-        "format-icons": [
-            "",
-            "",
-            "",
-            "",
-            ""
-        ],
         "max-length": 25
     },
     "hyprland/workspaces": {
@@ -124,7 +115,7 @@
         "min-length": 9
     },
     "network": {
-        "format-wifi": "  {essid}",
+        "format-wifi": " ",
         "format-ethernet": "{ifname}: {ipaddr}/{cidr} ",
         "format-linked": "{ifname} (No IP) ",
         "format-disconnected": "",
@@ -197,7 +188,7 @@
         "max-length": 30,
         "format-icons": {
             "clear": "",
-            "partlycloudy": "?",
+            "partlycloudy": "",
             "overcast": "",
             "fog": "",
             "rain": "",
