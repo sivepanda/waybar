@@ -155,8 +155,7 @@
         "interval": 2,
         "tooltip": "{tooltip}",
         "max-length": 15,
-        "min-length": 30,
-        "on-click": "powerupp"
+        "min-length": 30
     },
     "custom/cpugovernor": {
         "format": "{icon}",

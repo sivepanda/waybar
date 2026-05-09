@@ -1,34 +1,39 @@
 #!/bin/bash
-#
-# raw_clock=$(cat /sys/class/drm/card2/device/pp_dpm_sclk | egrep -o '[0-9]{0,4}Mhz \W' | sed "s/Mhz \*//")
-# clock=$(echo "scale=1;$raw_clock/1000" | bc | sed -e 's/^-\./-0./' -e 's/^\./0./')
-#
-# raw_temp=$(cat /sys/class/drm/card2/device/hwmon/hwmon5/temp1_input)
-# temperature=$(($raw_temp/1000))
-# busypercent=$(cat /sys/class/hwmon/hwmon5/device/gpu_busy_percent)
-# deviceinfo=$(glxinfo -B | grep 'Device:' | sed 's/^.*: //')
-# driverinfo=$(glxinfo -B | grep "OpenGL version")
-#
-# echo '{"text": "'$clock'GHz |   '$temperature'°C <span color=\"darkgray\">| '$busypercent'%</span>", "class": "custom-gpu", "tooltip": "<b>'$deviceinfo'</b>\n'$driverinfo'"}'
-#
 
+power_state=$(cat /sys/bus/pci/devices/0000:01:00.0/power_state)
+echo "DEBUG: [$power_state]" >&2
+echo "DEBUG: match=$([ "$power_state" = "D3cold" ] && echo yes || echo no)" >&2
 
-# Get the current GPU clock (in MHz), then convert to GHz.
-raw_clock=$(nvidia-smi --query-gpu=clocks.current.graphics --format=csv,noheader,nounits)
-clock=$(echo "scale=1; $raw_clock / 1000" | bc)
+ac=$(cat /sys/class/power_supply/AC/online 2>/dev/null || echo "0")
+if [ "$ac" = "1" ]; then
+    watts="AC"
+else
+    curr=$(cat /sys/class/power_supply/BAT0/current_now 2>/dev/null || echo "0")
+    volt=$(cat /sys/class/power_supply/BAT0/voltage_now 2>/dev/null || echo "0")
+    watts="$(echo "scale=1; $curr * $volt / 1000000000000" | bc)W"
+fi
 
-# Get the GPU temperature (in °C)
-temperature=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits)
+if [ "$power_state" = "D3cold" ]; then
+    echo '{"text": "󰤂 Off | '"$watts"'", "class": "custom-gpu", "tooltip": "GPU suspended (D3cold)\nSystem draw: '"$watts"'"}'
+    exit 0
+fi
 
-# Get the GPU utilization percentage
-busypercent=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits)
+users=$(fuser /dev/nvidia0 2>/dev/null | wc -w)
 
-# Get the device (GPU model) information.
-deviceinfo=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1)
+if [ "$users" -le 0 ]; then
+    echo '{"text": "󰾂 Idle | '"$watts"'", "class": "custom-gpu", "tooltip": "GPU awake but idle\nSystem draw: '"$watts"'"}'
+    exit 0
+fi
 
-# Get the driver version information.
-driverinfo=$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -n1)
+read -r clock temp busy name driver < <(
+    nvidia-smi --query-gpu=clocks.current.graphics,temperature.gpu,utilization.gpu,name,driver_version \
+    --format=csv,noheader,nounits | sed 's/, */,/g' | tr ',' ' '
+)
 
-# Print JSON output similar to your original script.
-echo '{"text": "'$clock'GHz |  '$temperature'°C <span color=\"darkgray\">| '$busypercent'%</span>", "class": "custom-gpu", "tooltip": "<b>'$deviceinfo'</b>\nDriver: '$driverinfo'"}'
+IFS=',' read -r clock temp busy name driver < <(
+    nvidia-smi --query-gpu=clocks.current.graphics,temperature.gpu,utilization.gpu,name,driver_version \
+    --format=csv,noheader,nounits | sed 's/, */,/g'
+)
+clock=$(echo "scale=1; $clock / 1000" | bc)
 
+echo '{"text": "'"$clock"'GHz | '"$temp"'°C | '"$busy"'%", "class": "custom-gpu", "tooltip": "<b>'"$name"'</b>\nDriver: '"$driver"'\nSystem draw: '"$watts"'"}'
