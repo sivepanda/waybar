@@ -1,8 +1,6 @@
 #!/bin/bash
 
 power_state=$(cat /sys/bus/pci/devices/0000:01:00.0/power_state)
-echo "DEBUG: [$power_state]" >&2
-echo "DEBUG: match=$([ "$power_state" = "D3cold" ] && echo yes || echo no)" >&2
 
 ac=$(cat /sys/class/power_supply/AC/online 2>/dev/null || echo "0")
 if [ "$ac" = "1" ]; then
@@ -24,11 +22,6 @@ if [ "$users" -le 0 ]; then
     echo '{"text": "󰾂 Idle | '"$watts"'", "class": "custom-gpu", "tooltip": "GPU awake but idle\nSystem draw: '"$watts"'"}'
     exit 0
 fi
-
-read -r clock temp busy name driver < <(
-    nvidia-smi --query-gpu=clocks.current.graphics,temperature.gpu,utilization.gpu,name,driver_version \
-    --format=csv,noheader,nounits | sed 's/, */,/g' | tr ',' ' '
-)
 
 IFS=',' read -r clock temp busy name driver < <(
     nvidia-smi --query-gpu=clocks.current.graphics,temperature.gpu,utilization.gpu,name,driver_version \

@@ -6,7 +6,7 @@
         "hyprland/workspaces",
         "custom/brightness",
         "custom/media"
-        // "cava"
+        // "cava" -- disabled: this waybar build lacks cava support ("Unknown module")
     ],
     "modules-center": [
         "clock"
@@ -97,7 +97,7 @@
         "format": "CPU   {max_frequency}GHz <span color=\"darkgray\">| {usage}%</span>",
         "max-length": 20,
         "min-length": 10,
-        "on-click": "kitty -e htop --sort-key PERCENT_CPU",
+        "on-click": "ghostty -e htop --sort-key PERCENT_CPU",
         "tooltip": false
     },
     "temperature": {
@@ -122,7 +122,8 @@
         "format-alt": "{ifname}: {ipaddr}/{cidr}",
         "family": "ipv4",
         "tooltip-format-wifi": "  {ifname} @ {essid}\nStrength: {signalStrength}%\nFreq: {frequency}MHz\n {bandwidthUpBits}  {bandwidthDownBits}",
-        "tooltip-format-ethernet": " {ifname}\n {bandwidthUpBits}  {bandwidthDownBits}"
+        "tooltip-format-ethernet": " {ifname}\n {bandwidthUpBits}  {bandwidthDownBits}",
+        "on-click": "nmtui"
     },
     "pulseaudio": {
         "scroll-step": 3, // %, can be a float
@@ -154,8 +155,7 @@
         "format": "GPU  {}",
         "interval": 2,
         "tooltip": "{tooltip}",
-        "max-length": 15,
-        "min-length": 30
+        "max-length": 30
     },
     "custom/cpugovernor": {
         "format": "{icon}",
