@@ -12,8 +12,9 @@
         "clock"
     ],
     "modules-right": [
-        "cpu",
+        "custom/cpu",
         "custom/gpu",
+        "custom/power-usage",
         "pulseaudio",
         "bluetooth",
         "network",
@@ -92,13 +93,13 @@
         "today-format": "<b>{}</b>",
         "on-click": "gnome-calendar"
     },
-    "cpu": {
-        "interval": "1",
-        "format": "CPU   {max_frequency}GHz <span color=\"darkgray\">| {usage}%</span>",
-        "max-length": 20,
-        "min-length": 10,
+    "custom/cpu": {
+        "exec": "$HOME/.config/waybar/custom_modules/custom-cpu.sh",
+        "return-type": "json",
+        "interval": 2,
+        "format": "{}",
         "on-click": "ghostty -e htop --sort-key PERCENT_CPU",
-        "tooltip": false
+        "tooltip": "{tooltip}"
     },
     "temperature": {
         "interval": "4",
@@ -152,10 +153,17 @@
     "custom/gpu": {
         "exec": "$HOME/.config/waybar/custom_modules/custom-gpu.sh",
         "return-type": "json",
-        "format": "GPU  {}",
+        "format": "{}",
         "interval": 2,
         "tooltip": "{tooltip}",
-        "max-length": 30
+        "max-length": 18
+    },
+    "custom/power-usage": {
+        "exec": "$HOME/.config/waybar/custom_modules/power-usage.sh",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 5,
+        "tooltip": "{tooltip}"
     },
     "custom/cpugovernor": {
         "format": "{icon}",
@@ -170,7 +178,7 @@
         }
     },
     "custom/media": {
-        "format": "{icon}\u0020 {text}",
+        "format": "{icon} {text}",
         "return-type": "json",
         "max-length": 40,
         "format-icons": {

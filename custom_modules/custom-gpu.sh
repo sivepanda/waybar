@@ -1,32 +1,33 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-power_state=$(cat /sys/bus/pci/devices/0000:01:00.0/power_state)
+gpu_device=/sys/bus/pci/devices/0000:01:00.0
+power_state=$(<"$gpu_device/power_state")
 
-ac=$(cat /sys/class/power_supply/AC/online 2>/dev/null || echo "0")
-if [ "$ac" = "1" ]; then
-    watts="AC"
-else
-    curr=$(cat /sys/class/power_supply/BAT0/current_now 2>/dev/null || echo "0")
-    volt=$(cat /sys/class/power_supply/BAT0/voltage_now 2>/dev/null || echo "0")
-    watts="$(echo "scale=1; $curr * $volt / 1000000000000" | bc)W"
-fi
-
-if [ "$power_state" = "D3cold" ]; then
-    echo '{"text": "󰤂 Off | '"$watts"'", "class": "custom-gpu", "tooltip": "GPU suspended (D3cold)\nSystem draw: '"$watts"'"}'
+# Reading sysfs does not wake the dGPU. Never invoke nvidia-smi unless it is on.
+if [[ $power_state != D0 ]]; then
+    printf '{"text":"󰢮  Off","class":"off","tooltip":"NVIDIA GPU suspended (%s)"}\n' "$power_state"
     exit 0
 fi
 
-users=$(fuser /dev/nvidia0 2>/dev/null | wc -w)
-
-if [ "$users" -le 0 ]; then
-    echo '{"text": "󰾂 Idle | '"$watts"'", "class": "custom-gpu", "tooltip": "GPU awake but idle\nSystem draw: '"$watts"'"}'
+# Do not let status polling hold an otherwise unused GPU in D0.
+if ! fuser -s /dev/nvidia0 2>/dev/null; then
+    printf '%s\n' '{"text":"󰢮  Idle","class":"awake","tooltip":"NVIDIA GPU is idle and waiting to suspend"}'
     exit 0
 fi
 
-IFS=',' read -r clock temp busy name driver < <(
-    nvidia-smi --query-gpu=clocks.current.graphics,temperature.gpu,utilization.gpu,name,driver_version \
-    --format=csv,noheader,nounits | sed 's/, */,/g'
-)
-clock=$(echo "scale=1; $clock / 1000" | bc)
+query=$(nvidia-smi \
+    --query-gpu=temperature.gpu,utilization.gpu,clocks.current.graphics,name,driver_version \
+    --format=csv,noheader,nounits 2>/dev/null) || {
+    printf '%s\n' '{"text":"󰢮  On","class":"awake","tooltip":"NVIDIA GPU is powered on"}'
+    exit 0
+}
 
-echo '{"text": "'"$clock"'GHz | '"$temp"'°C | '"$busy"'%", "class": "custom-gpu", "tooltip": "<b>'"$name"'</b>\nDriver: '"$driver"'\nSystem draw: '"$watts"'"}'
+IFS=',' read -r temp busy clock name driver <<< "$query"
+temp=${temp// /}
+busy=${busy// /}
+clock=${clock// /}
+name=${name# }
+driver=${driver// /}
+
+printf '{"text":"󰢮  %s%%","class":"active","tooltip":"<b>%s</b>\\nUsage: %s%%\\nGraphics clock: %s MHz\\nTemperature: %s°C\\nDriver: %s"}\n' \
+    "$busy" "$name" "$busy" "$clock" "$temp" "$driver"

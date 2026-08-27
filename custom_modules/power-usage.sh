@@ -1,16 +1,13 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-power_state=$(cat /sys/bus/pci/devices/0000:01:00.0/power_state)
-
-ac=$(cat /sys/class/power_supply/AC/online 2>/dev/null || echo "0")
-if [ "$ac" = "1" ]; then
-    watts="AC"
-else
-    curr=$(cat /sys/class/power_supply/BAT0/current_now 2>/dev/null || echo "0")
-    volt=$(cat /sys/class/power_supply/BAT0/voltage_now 2>/dev/null || echo "0")
-    watts="$(echo "scale=1; $curr * $volt / 1000000000000" | bc)W"
+if [[ $(</sys/class/power_supply/AC/online) == 1 ]]; then
+    printf '%s\n' '{"text":"  AC","class":"charging","tooltip":"Running on external power"}'
+    exit 0
 fi
 
-echo '{"text": "󰤂 Off | '"$watts"'", "class": "batt-usage", "tooltip": "System draw: '"$watts"'"}'
+current=$(</sys/class/power_supply/BAT0/current_now)
+voltage=$(</sys/class/power_supply/BAT0/voltage_now)
+watts=$(bc <<< "scale=1; $current * $voltage / 1000000000000")
 
-
+printf '{"text":"  %s W","class":"discharging","tooltip":"Running on battery\\nEstimated system draw: %s W"}\n' \
+    "$watts" "$watts"
