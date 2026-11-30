@@ -73,7 +73,77 @@
     "hyprland/workspaces": {
         "format": "{id}",
         "tooltip": true,
-        "tooltip-format": "{title}: {class}",
+        // Hover a workspace to list the programs open on it.
+        "tooltips": {
+            "default": "{windows}",
+            "empty": ""
+        },
+        // Friendly icon + name per window class (shown in the hover tooltip).
+        "window-rewrite": {
+            "class<com\\.mitchellh\\.ghostty>": "󰊠  Ghostty",
+            "class<com\\.anthropic\\.[Cc]laude>": "  Claude",
+            "class<(com\\.openai\\.)?[Cc]odex[^>]*>": "  Codex",
+            "class<(code|Code|code-oss|com\\.microsoft\\.VSCode)>": "󰨞  VS Code",
+            "class<dev\\.zed\\.Zed>": "󰅩  Zed",
+            "class<jetbrains-idea>": "  IntelliJ IDEA",
+            "class<jetbrains-clion>": "  CLion",
+            "class<jetbrains-goland>": "  GoLand",
+            "class<jetbrains-rider>": "  Rider",
+            "class<jetbrains-toolbox>": "  JetBrains Toolbox",
+            "class<(MATLAB.*|MathWorks.*)>": "  MATLAB",
+            "class<[Aa]rduino[^>]*>": "  Arduino IDE",
+            "class<sqlitebrowser>": "󰆼  DB Browser",
+            "class<obsidian>": "  Obsidian",
+            "class<zen[^>]*>": "  Zen",
+            "class<firefox>": "󰈹  Firefox",
+            "class<(google-chrome|Google-chrome|com\\.google\\.Chrome)>": "󰊯  Chrome",
+            "class<[Cc]hromium[^>]*>": "  Chromium",
+            "class<brave-browser>": "󰖟  Brave",
+            "class<(net\\.imput\\.)?[Hh]elium>": "󰖟  Helium",
+            "class<(com\\.discordapp\\.)?[Dd]iscord>": "󰙯  Discord",
+            "class<([Ss]ignal|signal-desktop)>": "󰭹  Signal",
+            "class<Beeper>": "󰍡  Beeper",
+            "class<zoom>": "󰕧  Zoom",
+            "class<(thunderbird|org\\.mozilla\\.Thunderbird)>": "  Thunderbird",
+            "class<org\\.gnome\\.Evolution>": "󰇮  Evolution",
+            "class<[Ss]potify>": "󰓇  Spotify",
+            "class<vlc>": "󰕼  VLC",
+            "class<org\\.gnome\\.Totem>": "󰎁  Videos",
+            "class<(com\\.obsproject\\.Studio|obs)>": "󰑋  OBS Studio",
+            "class<resolve>": "󰿎  DaVinci Resolve",
+            "class<com\\.moonlight_stream\\.Moonlight>": "󰍹  Moonlight",
+            "class<steam>": "󰓓  Steam",
+            "class<net\\.lutris\\.Lutris>": "  Lutris",
+            "class<[Bb]lender>": "󰂫  Blender",
+            "class<([Gg]imp.*|org\\.gimp\\.GIMP)>": "  GIMP",
+            "class<org\\.inkscape\\.Inkscape>": "  Inkscape",
+            "class<([Kk]i[Cc]ad|eeschema|pcbnew)>": "  KiCad",
+            "class<[Dd]arktable>": "  darktable",
+            "class<(org\\.gnome\\.gThumb|gthumb)>": "󰋩  gThumb",
+            "class<libreoffice-writer>": "  Writer",
+            "class<libreoffice-calc>": "  Calc",
+            "class<libreoffice-impress>": "  Impress",
+            "class<libreoffice-draw>": "  Draw",
+            "class<libreoffice-math>": "  Math",
+            "class<libreoffice-base>": "  Base",
+            "class<(libreoffice-startcenter|soffice)>": "  LibreOffice",
+            "class<org\\.gnome\\.gedit>": "󰈙  gedit",
+            "class<org\\.gnome\\.Nautilus>": "󰉋  Files",
+            "class<org\\.keepassxc\\.KeePassXC>": "󰌋  KeePassXC",
+            "class<org\\.pulseaudio\\.pavucontrol>": "󰕾  Volume Control",
+            "class<blueberry\\.py>": "󰂯  Bluetooth",
+            "class<org\\.gnome\\.Calendar>": "󰸗  Calendar",
+            "class<(org\\.gnome\\.SystemMonitor|gnome-system-monitor)>": "󰄧  System Monitor",
+            "class<org\\.gnome\\.tweaks>": "󰘮  Tweaks",
+            "class<(org\\.flameshot\\.Flameshot|flameshot)>": "  Flameshot",
+            "class<org\\.localsend\\.localsend_app>": "󰒗  LocalSend",
+            "class<vicinae>": "󰍉  Vicinae"
+        },
+        "window-rewrite-default": "󰣆  {class}",
+        // Collapse duplicates, e.g. "󰊠  Ghostty ×3".
+        "window-rewrite-group-threshold": 2,
+        "window-rewrite-group-format": "{icon} ×{count}",
+        "format-window-separator": "\n",
         "all-outputs": false,
         "show-special": false
     },
@@ -89,8 +159,13 @@
     "clock": {
         "interval": 1,
         "format": "  {:%b %e |  %I:%M:%S %p %Z}",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-        "today-format": "<b>{}</b>",
+        // {calendar} already prints its own "Month Year" heading.
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "format": {
+                "today": "<b><u>{}</u></b>"
+            }
+        },
         "on-click": "gnome-calendar"
     },
     "custom/cpu": {
@@ -124,7 +199,7 @@
         "family": "ipv4",
         "tooltip-format-wifi": "  {ifname} @ {essid}\nStrength: {signalStrength}%\nFreq: {frequency}MHz\n {bandwidthUpBits}  {bandwidthDownBits}",
         "tooltip-format-ethernet": " {ifname}\n {bandwidthUpBits}  {bandwidthDownBits}",
-        "on-click": "nmtui"
+        "on-click-right": "ghostty -e nmtui"
     },
     "pulseaudio": {
         "scroll-step": 3, // %, can be a float

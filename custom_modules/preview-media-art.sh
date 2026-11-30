@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 
-artist=$(playerctl metadata artist 2>/dev/null)
-title=$(playerctl metadata title 2>/dev/null)
-arturl=$(playerctl metadata mpris:artUrl 2>/dev/null)
+# Showtime can stay on the bus without answering, which makes each bare playerctl
+# call wait out a 25s D-Bus timeout. The limit covers any other player that hangs.
+pc() { timeout 2 playerctl --ignore-player=org.gnome.Showtime "$@" 2>/dev/null; }
+
+artist=$(pc metadata artist)
+title=$(pc metadata title)
+arturl=$(pc metadata mpris:artUrl)
 
 if [[ -z $arturl ]]; then
     printf '%s\n' 'No album art is available from the active player.' >&2

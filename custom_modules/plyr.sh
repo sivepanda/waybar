@@ -11,14 +11,18 @@ escape() {
     sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
 }
 
+# Showtime can stay on the bus without answering, which makes each bare playerctl
+# call wait out a 25s D-Bus timeout. The limit covers any other player that hangs.
+pc() { timeout 2 playerctl --ignore-player=org.gnome.Showtime "$@" 2>/dev/null; }
+
 # Get player status
-status=$(playerctl status 2>/dev/null)
+status=$(pc status)
 
 if [ "$status" = "Playing" ]; then
-    artist=$(playerctl metadata artist 2>/dev/null)
-    title=$(playerctl metadata title 2>/dev/null)
-    arturl=$(playerctl metadata mpris:artUrl 2>/dev/null)
-    player=$(playerctl -l 2>/dev/null | head -n 1)
+    artist=$(pc metadata artist)
+    title=$(pc metadata title)
+    arturl=$(pc metadata mpris:artUrl)
+    player=$(pc -l | head -n 1)
 
     # Fallbacks
     artist=${artist:-"Unknown Artist"}
@@ -35,7 +39,8 @@ if [ "$status" = "Playing" ]; then
             if [[ "$arturl" == file://* ]]; then
                 cp "${arturl#file://}" "$art_img" 2>/dev/null
             else
-                curl -s -o "$art_img" "$arturl" 2>/dev/null
+                # Drop partial downloads so a cut-off image never gets cached
+                curl -s --max-time 3 -o "$art_img" "$arturl" 2>/dev/null || rm -f "$art_img"
             fi
             if [ -s "$art_img" ]; then
                 art=$(chafa -f symbols -c full --fg-only --symbols "[$glyphs]" -w 9 -s 40x20 "$art_img" 2>/dev/null | "$script_dir/ansi2pango.sh")
