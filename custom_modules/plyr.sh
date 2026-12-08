@@ -24,7 +24,7 @@ if [ "$status" = "Playing" ]; then
     artist=${artist:-"Unknown Artist"}
     title=${title:-"Unknown Title"}
     glyphs=$(printf '%s' "$artist$title" | tr -cd '[:alnum:]' | tr '[:lower:]' '[:upper:]')
-    cache_key="$arturl|$glyphs"
+    cache_key="fill-v1|$arturl|$glyphs"
 
     art=""
     if [ -n "$arturl" ]; then
@@ -38,7 +38,7 @@ if [ "$status" = "Playing" ]; then
                 curl -s -o "$art_img" "$arturl" 2>/dev/null
             fi
             if [ -s "$art_img" ]; then
-                art=$(chafa -f symbols -c full --fg-only --symbols "[$glyphs]" -w 9 -s 40x20 "$art_img" 2>/dev/null | "$script_dir/ansi2pango.sh")
+                art=$(chafa -f symbols -c full --fill ascii --symbols "[$glyphs]" -w 9 -s 40x20 "$art_img" 2>/dev/null | "$script_dir/ansi2pango.sh")
                 rm -f "$art_img"
                 if [ -n "$art" ]; then
                     printf '%s' "$cache_key" > "$url_cache"

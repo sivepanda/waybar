@@ -68,296 +68,159 @@
 @define-color shadow #000000;
 @define-color scrim #000000;
 
-/* Additional Colors */
-@define-color transparent rgba(0,0,0,0);
-
-/* ===== SEMANTIC THEME MAPPING ===== */
-@define-color text_primary @on_background;
+/* High-contrast floating islands */
+@define-color transparent rgba(0, 0, 0, 0);
+@define-color text_primary @on_surface;
 @define-color text_secondary @on_surface_variant;
 @define-color text_inactive @outline;
-@define-color text_active @primary;
-@define-color bg_base @background;
-@define-color bg_dark @surface;
-
-/* ===== SEMANTIC COLORS ===== */
+@define-color island @surface;
+@define-color island_border @outline_variant;
 @define-color warning @tertiary;
 @define-color critical @error;
-@define-color urgent @error;
 
-/* ===== MODULE BACKGROUNDS ===== */
-@define-color bg @transparent;
-@define-color bg_1 @transparent;
-@define-color mode @surface;
-@define-color workspacesfocused @surface_variant;
-@define-color tray @workspacesfocused;
-@define-color sound @surface;
-@define-color network @surface;
-@define-color memory @surface;
-@define-color cpu @surface;
-@define-color temp @secondary_container;
-@define-color layout @primary;
-@define-color battery @primary_container;
-@define-color date @surface_variant;
-@define-color time @surface_variant;
-@define-color backlight @surface_variant;
-
-/* ===== DEPRECATED (kept for compatibility) ===== */
-@define-color light @text_primary;
-@define-color dark @bg_dark;
-@define-color nord_light @on_background;
-@define-color nord_light_font @text_primary;
-@define-color nord_dark_font @text_secondary;
-@define-color workspace_inactive @text_inactive;
-@define-color workspace_active @text_active;
-@define-color source_muted_bg @tertiary_container;
-
-/* Reset all styles */
 * {
     border: none;
-    border-radius: 3px;
+    border-radius: 0;
     min-height: 0;
-    margin: 0.1em 0.3em 0.1em 0.3em;
-    background: rgba(0,0,0,0);
+    margin: 0;
+    padding: 0;
+    background: @transparent;
 }
 
-/* The whole bar */
-#waybar {
-    background: rgba(0,0,0,0.5);
+window#waybar {
+    background: @transparent;
     color: @text_primary;
-    /* font-family: "Cantarell", "Font Awesome 5 Pro"; */
     font-family: "JetBrainsMono Nerd Font";
-    font-size: 13px;
-    font-weight: bold;
-    margin-top: 5em;
-    border-radius: 0px;
+    font-size: 12px;
+    font-weight: 700;
 }
 
 tooltip {
-    background: @bg_dark;
+    color: @text_primary;
+    background: @island;
+    border: 1px solid @outline;
+    border-radius: 7px;
 }
 
-/* Each module */
-#battery,
+tooltip label {
+    padding: 6px;
+}
+
+#workspaces,
+#custom-brightness,
+#custom-media,
 #clock,
 #cpu,
-#custom-layout,
-#memory,
-#mode,
-#network,
-#pulseaudio,
-#temperature,
-#custom-alsa,
-#custom-pacman,
-#custom-weather,
+#custom-cpu,
 #custom-gpu,
-#tray,
-#backlight,
-#language,
-#custom-media,
-#custom-cpugovernor {
-    padding-left: 0.6em;
-    padding-right: 0.6em;
-}
-
-/* Each module that should blink */
-#mode,
-#memory,
+#custom-power-usage,
+#pulseaudio,
+#bluetooth,
+#network,
+#battery,
 #temperature,
-#battery {
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
+#memory,
+#tray {
+    color: @text_primary;
+    background: @island;
+    border: 1px solid @island_border;
+    border-radius: 7px;
+    margin: 4px 3px;
+    padding: 1px 9px;
 }
 
-/* Each critical module */
-#memory.critical,
-#cpu.critical,
-#temperature.critical,
-#battery.critical {
-    color: @critical;
-}
-
-/* Each critical that should blink */
-#mode,
-#memory.critical,
-#temperature.critical,
-#battery.critical.discharging {
-    animation-name: blink-critical;
-    animation-duration: 2s;
-}
-
-/* Each warning */
-#network.disconnected,
-#memory.warning,
-#cpu.warning,
-#temperature.warning,
-#battery.warning {
-    background: @warning;
-    color: @text_secondary;
-}
-
-/* Each warning that should blink */
-#battery.warning.discharging {
-    animation-name: blink-warning;
-    animation-duration: 3s;
-}
-
-/* And now modules themselves in their respective order */
-
-#mode { /* Shown current Sway mode (resize etc.) */
-    color: @bg_dark;
-    background: @mode;
-}
-
-/* Workspaces stuff */
-
+/* Keep the entire output/workspace selector as one island. */
 #workspaces {
- /*   color: #D8DEE9;
-    margin-right: 10px;*/
+    padding: 1px 3px;
 }
 
 #workspaces button {
-    font-weight: bold;
-    padding: 0;
-    color: @workspace_inactive;
-    opacity: 0.3;
-    background: none;
-    font-size: 1em;
+    color: @text_inactive;
+    background: @transparent;
+    border-radius: 4px;
+    margin: 2px 1px;
+    padding: 0 7px;
+    opacity: 0.75;
 }
 
-#workspaces button.active{
-    color: @workspace_active;
-    font-weight: bold;
+#workspaces button:hover {
+    color: @text_primary;
+    background: @surface_variant;
     opacity: 1;
-    padding: 0 0.4em;
+}
+
+#workspaces button.active {
+    color: @on_primary_container;
+    background: @primary_container;
+    opacity: 1;
 }
 
 #workspaces button.urgent {
-    border-color: @urgent;
-    color: @urgent;
+    color: @on_error;
+    background: @error;
     opacity: 1;
 }
 
-#window {
-    margin-right: 40px;
-    margin-left: 40px;
-    font-weight: normal;
-}
-
-#bluetooth {
-    background: @bg_1;
-    font-size: 1.2em;
-    font-weight: bold;
-    padding: 0 0.6em;
-}
-
-#custom-media,
-#custom-gpu {
-    background: @bg;
-    font-weight: bold;
-    padding: 0 0.6em;
-}
-
-#custom-weather {
-    background: @mode;
-    font-weight: bold;
-    padding: 0 0.6em;
-}
-
-#custom-pacman {
-    font-weight: bold;
-    padding: 0 0.6em;
-}
-
-#custom-scratchpad-indicator {
-    font-weight: bold;
-    padding: 0 0.6em;
-}
-
-#idle_inhibitor {
-    background: @mode;
-    font-weight: bold;
-    padding: 0 0.6em;
-}
-
-#custom-alsa {
-    background: @sound;
-}
-
-#network {
-    background: @bg_1;
-}
-
-#memory {
-    background: @memory;
-}
-
-#cpu {
-    background: @bg;
-    color: @text_primary;
-}
-#cpu.critical {
-    color: @text_secondary;
-}
-#language {
-    background: @bg_1;
-    color: @text_primary;
-    padding: 0 0.4em;
-}
-#custom-cpugovernor {
-    background-color: @nord_light;
-    color: @text_secondary;
-}
-#custom-cpugovernor.perf {
-
-}
-#temperature {
-    background-color: @bg;
-    color: @text_primary;
-}
-#temperature.critical {
-    background:  @critical;
-}
-#custom-layout {
-    background: @layout;
-}
-
 #custom-media {
-    background: @bg;
-}
-
-#battery {
-    background: @battery;
-}
-
-#backlight {
-    background: @backlight;
+    color: @text_secondary;
 }
 
 #clock {
-    background: @bg_1;
-    color: @text_primary;
-}
-#clock.date {
-    background: @date;
+    color: @on_primary_container;
+    background: @primary_container;
+    border-color: @primary;
 }
 
-#clock.time {
-    background: @mode;
+#cpu,
+#custom-cpu,
+#custom-gpu.active {
+    color: @primary;
 }
 
-#pulseaudio {
-    background: @bg_1;
-    color: @text_primary;
+#custom-gpu.off,
+#custom-gpu.awake {
+    color: @text_inactive;
 }
 
-#pulseaudio.muted {
-    background: @critical;
-    color: @critical;
+#custom-power-usage {
+    color: @tertiary;
 }
-#pulseaudio.source-muted {
-    background: @source_muted_bg;
-    color: @text_primary;
+
+#custom-power-usage.charging,
+#battery.charging,
+#battery.plugged {
+    color: @primary;
 }
-#tray {
+
+#pulseaudio.muted,
+#pulseaudio.source-muted,
+#network.disconnected {
+    color: @on_error_container;
+    background: @error_container;
+    border-color: @error;
+}
+
+#battery.warning,
+#cpu.warning,
+#memory.warning {
+    color: @on_tertiary_container;
+    background: @tertiary_container;
+    border-color: @tertiary;
+}
+
+#battery.critical,
+#cpu.critical,
+#memory.critical,
+#temperature.critical {
+    color: @on_error_container;
+    background: @error_container;
+    border-color: @error;
+}
+
+#battery.critical.discharging {
+    animation-name: blink-critical;
+    animation-duration: 2s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
 }

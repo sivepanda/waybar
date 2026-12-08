@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Converts chafa's truecolor ANSI foreground output into Pango span markup.
+# Converts chafa's truecolor ANSI foreground/background output to Pango markup.
 
 escape_pango() {
     local text=$1 char
@@ -14,42 +14,66 @@ escape_pango() {
     done
 }
 
+emit_text() {
+    local text=$1
+
+    if [[ -n $foreground && -n $background ]]; then
+        printf '<span foreground="%s" background="%s">' "$foreground" "$background"
+        escape_pango "$text"
+        printf '</span>'
+    elif [[ -n $foreground ]]; then
+        printf '<span foreground="%s">' "$foreground"
+        escape_pango "$text"
+        printf '</span>'
+    elif [[ -n $background ]]; then
+        printf '<span background="%s">' "$background"
+        escape_pango "$text"
+        printf '</span>'
+    else
+        escape_pango "$text"
+    fi
+}
+
 data=$(cat)
 data=${data//$'\e[?25h'/}
 data=${data//$'\e[?25l'/}
 
-token_re=$'\e\[(38;2;[0-9]+;[0-9]+;[0-9]+|39|0)m'
-color=
+token_re=$'\e\[[0-9;]*m'
+foreground=
+background=
 
 while [[ $data =~ $token_re ]]; do
     token=${BASH_REMATCH[0]}
     text=${data%%"$token"*}
-    if [[ -n $text ]]; then
-        if [[ -n $color ]]; then
-            printf '<span foreground="%s">' "$color"
-            escape_pango "$text"
-            printf '</span>'
-        else
-            escape_pango "$text"
-        fi
-    fi
+    [[ -n $text ]] && emit_text "$text"
 
-    if [[ $token == $'\e[39m' || $token == $'\e[0m' ]]; then
-        color=
-    else
-        values=${token:2:${#token}-3}
-        IFS=';' read -r _ _ red green blue <<< "$values"
-        printf -v color '#%02x%02x%02x' "$((10#$red))" "$((10#$green))" "$((10#$blue))"
-    fi
+    parameters=${token:2:${#token}-3}
+    IFS=';' read -ra values <<< "$parameters"
+    for ((i = 0; i < ${#values[@]}; i++)); do
+        case ${values[i]:-0} in
+            0)
+                foreground=
+                background=
+                ;;
+            39) foreground= ;;
+            49) background= ;;
+            38|48)
+                if [[ ${values[i + 1]} == 2 && -n ${values[i + 4]} ]]; then
+                    printf -v color '#%02x%02x%02x' \
+                        "$((10#${values[i + 2]}))" \
+                        "$((10#${values[i + 3]}))" \
+                        "$((10#${values[i + 4]}))"
+                    if [[ ${values[i]} == 38 ]]; then
+                        foreground=$color
+                    else
+                        background=$color
+                    fi
+                    ((i += 4))
+                fi
+                ;;
+        esac
+    done
     data=${data#*"$token"}
 done
 
-if [[ -n $data ]]; then
-    if [[ -n $color ]]; then
-        printf '<span foreground="%s">' "$color"
-        escape_pango "$data"
-        printf '</span>'
-    else
-        escape_pango "$data"
-    fi
-fi
+[[ -n $data ]] && emit_text "$data"
